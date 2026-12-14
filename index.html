@@ -1237,7 +1237,7 @@ function replay(){
   }
   function rotate(t,d){const o=st.pos[t];st.pos[t]=o.map((_,i)=>o[(i+(d>0?1:5))%6]);st.rotN[t]=((st.rotN[t]-1+(d>0?1:5))%6)+1}
   function award(t,ann){
-    st.rallyDone=true;st.rallyWinner=t;
+    st.rallyDone=true;st.rallyWinner=t;st.ptAct=ann;
     let lastSk=null;for(let i=st.actions.length-1;i>=0;i--){const x=st.actions[i];if(x.kind==='skill'&&!x.err){lastSk=x;break}}
     st.rallies.push({set:st.set,serving:st.serving,rot:{'*':rotLabel('*'),a:rotLabel('a')},winner:t,endA:ann,lastSk});
     st.score[t]++;ann.point=t;
@@ -1292,6 +1292,9 @@ function replay(){
         /* file importati: uno scambio ha un solo punto. Le azioni scritte dopo il punto e prima della battuta seguente
            (muro out, difesa mancata... che Data Volley aggiunge come complemento) non danno un altro punto */
         else if(S.meta.imported&&p.skill!=='S'&&st.rallyDone&&st.rallyWinner===pt) ann.linked=true;
+        /* rilevazione: dopo un attacco (o muro) punto, il muro o la difesa sbagliati della squadra che subisce, scritti prima della battuta seguente,
+           sono lo stesso punto (es. a14AH# *3B- *5D=): non danno un secondo punto */
+        else if(!e.nr&&(p.skill==='D'||p.skill==='B')&&st.rallyDone&&st.rallyWinner===pt&&st.ptAct&&st.ptAct.kind==='skill'&&st.ptAct.team===pt&&(st.ptAct.skill==='A'||st.ptAct.skill==='B')) ann.linked=true;
         else award(pt,ann);
       }
     }
